@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统总体架构图 · diagram-design 风格</title>
+<style>
+  :root{
+    --paper:#f7f6f3; --ink:#2d3142; --muted:#4f5d75; --soft:#7a8399;
+    --rule:#bfc0c0; --accent:#eb6c36; --accent-tint:rgba(235,108,54,0.08); --link:#2e5aa8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--paper);
+    font-family:'Microsoft YaHei','PingFang SC',-apple-system,sans-serif;
+    color:var(--ink);
+    display:flex;justify-content:center;align-items:flex-start;
+    padding:48px 24px;min-height:100vh;
+  }
+  .card{
+    background:#fff;border:1px solid var(--rule);border-radius:10px;
+    padding:36px 40px;max-width:860px;width:100%;
+  }
+  .title{
+    font-family:'Georgia','SimSun','STSong',serif;
+    font-size:26px;font-weight:600;letter-spacing:0.5px;margin-bottom:2px;
+  }
+  .subtitle{font-size:13px;color:var(--soft);margin-bottom:32px;font-family:'Consolas','Courier New',monospace;}
+  svg{width:100%;height:auto;display:block;}
+  .layer-label{
+    font-size:11px;fill:var(--soft);font-family:'Consolas','Courier New',monospace;
+    letter-spacing:2px;
+  }
+  .node-title{font-size:13px;font-weight:600;fill:var(--ink);}
+  .node-sub{font-size:10.5px;fill:var(--muted);}
+  .chip{font-size:9.5px;fill:var(--muted);}
+  .accent-text{fill:var(--accent);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="title">校园智能助手 · 系统总体架构</div>
+  <div class="subtitle">four layers · 单 Agent + 组件化协同 · 敏感本地 / 通用云端</div>
+
+<svg viewBox="0 0 780 640" xmlns="http://www.w3.org/2000/svg">
+  <!-- ============ 层 1 呈现层 ============ -->
+  <text x="0" y="18" class="layer-label">01 · 呈现层</text>
+  <rect x="0" y="28" width="780" height="86" rx="8" fill="#ffffff" stroke="var(--rule)" stroke-width="1"/>
+  <text x="20" y="56" class="node-title">单页式校园 AI 工作台</text>
+  <text x="20" y="76" class="node-sub">一个页面装下全部功能,左侧导航切换视图</text>
+  <g font-family="'Noto Sans TC',sans-serif">
+    <rect x="20" y="90" width="46" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="43" y="102" text-anchor="middle" class="chip">任务</text>
+    <rect x="70" y="90" width="46" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="93" y="102" text-anchor="middle" class="chip">知识库</text>
+    <rect x="120" y="90" width="46" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="143" y="102" text-anchor="middle" class="chip">技能</text>
+    <rect x="170" y="90" width="56" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="198" y="102" text-anchor="middle" class="chip">学业DNA</text>
+    <rect x="230" y="90" width="56" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="258" y="102" text-anchor="middle" class="chip">联邦检索</text>
+    <rect x="290" y="90" width="46" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="313" y="102" text-anchor="middle" class="chip">模型</text>
+    <rect x="340" y="90" width="46" height="18" rx="9" fill="var(--paper)" stroke="var(--rule)"/><text x="363" y="102" text-anchor="middle" class="chip">设置</text>
+  </g>
+
+  <!-- 箭头 1→2 -->
+  <line x1="390" y1="114" x2="390" y2="138" stroke="var(--muted)" stroke-width="1.2"/>
+  <path d="M386 136 L390 142 L394 136" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+
+  <!-- ============ 层 2 组件协同层 ============ -->
+  <text x="0" y="158" class="layer-label">02 · 组件协同层</text>
+  <rect x="0" y="168" width="780" height="112" rx="8" fill="#ffffff" stroke="var(--rule)" stroke-width="1"/>
+
+  <!-- 7 个组件 -->
+  <g font-family="'Noto Sans TC',sans-serif" text-anchor="middle">
+    <rect x="14" y="184" width="98" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="63" y="205" class="node-title" font-size="11.5">越权拦截</text>
+    <text x="63" y="220" class="chip">输入·权限</text>
+
+    <rect x="120" y="184" width="98" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="169" y="205" class="node-title" font-size="11.5">Skill 编排</text>
+    <text x="169" y="220" class="chip">匹配·组合</text>
+
+    <rect x="226" y="184" width="98" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="275" y="205" class="node-title" font-size="11.5">知识库检索</text>
+    <text x="275" y="220" class="chip">BM25·向量</text>
+
+    <!-- 焦点:智能路由 -->
+    <rect x="332" y="184" width="98" height="46" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="381" y="205" class="accent-text" font-size="11.5">智能路由</text>
+    <text x="381" y="220" class="accent-text" font-size="9">敏感本地 / 通用云端</text>
+
+    <rect x="438" y="184" width="98" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="487" y="205" class="node-title" font-size="11.5">学业画像</text>
+    <text x="487" y="220" class="chip">四链DNA</text>
+
+    <rect x="544" y="184" width="98" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="593" y="205" class="node-title" font-size="11.5">联邦检索</text>
+    <text x="593" y="220" class="chip">跨校公开</text>
+
+    <rect x="650" y="184" width="116" height="46" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="708" y="205" class="node-title" font-size="11.5">审计日志</text>
+    <text x="708" y="220" class="chip">全链路记录</text>
+  </g>
+
+  <!-- 箭头 2→3 -->
+  <line x1="390" y1="280" x2="390" y2="304" stroke="var(--muted)" stroke-width="1.2"/>
+  <path d="M386 302 L390 308 L394 302" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+
+  <!-- ============ 层 3 双模型层 ============ -->
+  <text x="0" y="324" class="layer-label">03 · 双模型层</text>
+  <rect x="0" y="334" width="780" height="106" rx="8" fill="#ffffff" stroke="var(--rule)" stroke-width="1"/>
+
+  <rect x="20" y="352" width="360" height="68" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+  <text x="200" y="374" text-anchor="middle" class="node-title">云端开源模型</text>
+  <text x="200" y="392" text-anchor="middle" class="node-sub">DeepSeek · 通义 · 智谱 · Kimi · 豆包 · 硅基 · OpenAI</text>
+  <text x="200" y="408" text-anchor="middle" class="chip">通用任务 · 走云端</text>
+
+  <rect x="400" y="352" width="360" height="68" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+  <text x="580" y="374" text-anchor="middle" class="node-title">校园本地模型</text>
+  <text x="580" y="392" text-anchor="middle" class="node-sub">vLLM · Ollama(环境变量切换)</text>
+  <text x="580" y="408" text-anchor="middle" class="chip">个人学业 · 内部资料 · 走本地</text>
+
+  <!-- 箭头 3→4 -->
+  <line x1="390" y1="440" x2="390" y2="464" stroke="var(--muted)" stroke-width="1.2"/>
+  <path d="M386 462 L390 468 L394 462" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+
+  <!-- ============ 层 4 数据层 ============ -->
+  <text x="0" y="484" class="layer-label">04 · 数据层</text>
+  <rect x="0" y="494" width="780" height="96" rx="8" fill="#ffffff" stroke="var(--rule)" stroke-width="1"/>
+
+  <g text-anchor="middle" font-family="'Noto Sans TC',sans-serif">
+    <rect x="20" y="512" width="228" height="58" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="134" y="536" class="node-title">脱敏知识库</text>
+    <text x="134" y="552" class="chip">60 份华商规章 · 脱敏入库</text>
+
+    <rect x="276" y="512" width="228" height="58" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="390" y="536" class="node-title">学业画像数据</text>
+    <text x="390" y="552" class="chip">12 字段 · 按账号隔离</text>
+
+    <rect x="532" y="512" width="228" height="58" rx="6" fill="var(--paper)" stroke="var(--rule)"/>
+    <text x="646" y="536" class="node-title">审计日志</text>
+    <text x="646" y="552" class="chip">JSONL 落盘 · 可追溯</text>
+  </g>
+
+  <!-- 右侧数据流标注 -->
+  <text x="780" y="48" text-anchor="end" class="layer-label" font-size="9.5">请求自上而下 →</text>
+  <text x="780" y="62" text-anchor="end" class="layer-label" font-size="9.5">数据自下而上 →</text>
+</svg>
+
+</div>
+</body>
+</html>
