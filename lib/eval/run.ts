@@ -4,19 +4,31 @@ import { schoolDocumentCount } from "@/lib/library/store"
 import { completionsUrl, pickEndpoint } from "@/lib/model/config"
 import { skillTopic } from "@/lib/skills/intent"
 import { buildPortrait } from "@/lib/portrait/engine"
-import { redactCampusText } from "@/lib/privacy/redact"
+import { prepareChunkText, redactCampusText } from "@/lib/privacy/redact"
 import { rankChunks } from "@/lib/rag/retrieve"
 import { skillMatches } from "@/lib/skills/match"
-import { loadAllSkills } from "@/lib/skills/registry"
+import { loadAllSkills, type SkillFile } from "@/lib/skills/registry"
 import { readJson } from "@/lib/io"
-import { evalCasesPath, skillTriggersPath } from "@/lib/paths"
-import type { Chunk } from "@/lib/types"
+import { catalogPath, chunksPath, evalCasesPath, skillTriggersPath } from "@/lib/paths"
+import type { CatalogDoc, Chunk } from "@/lib/types"
 
 type TriggerCase = { id: string; query: string; expect: "hit" | "miss" }
 type EvalCase = {
   id: string
   question: string
+  expectedSkill?: string
+  mustCite?: string[]
   note?: string
+}
+type CaseResult = {
+  id: string
+  question: string
+  expectedSkill?: string
+  skillPassed: boolean
+  citationPassed: boolean
+  matchedSkills: string[]
+  topFiles: string[]
+  missingCite: string[]
 }
 
 export async function runEvaluation() {
@@ -247,14 +259,29 @@ export async function runEvaluation() {
   ]
   const retrievalPassed = await selfCheckRetrieval()
   const schoolDocs = await schoolDocumentCount()
-  const caseCount = cases.cases?.length ?? 0
+  const caseList = cases.cases ?? []
+  const caseCount = caseList.length
+  const caseResults = caseCount > 0 ? await evaluateCases(caseList, byId) : []
+  const casePassed = caseResults.filter((item) => item.skillPassed && item.citationPassed).length
+  const skillPassed = caseResults.filter((item) => item.skillPassed).length
+  const citationPassed = caseResults.filter((item) => item.citationPassed).length
   const accuracyReady = schoolDocs > 0 && caseCount > 0
   const triggerPassed = triggerResults.filter((item) => item.passed).length
   const accessPassed = accessResults.filter((item) => item.passed).length
   const portraitPassed = portraitResults.filter((item) => item.passed).length
   return {
     accuracy: accuracyReady
-      ? { status: "ready" as const, schoolDocs, caseCount, note: "资料和用例都已就绪，可继续按用例计算准确率。" }
+      ? {
+          status: "ready" as const,
+          schoolDocs,
+          caseCount,
+          total: caseCount,
+          passed: casePassed,
+          skillPassed,
+          citationPassed,
+          note: "华商学院资料和评测用例均已就绪，按确定性规则计算问答准确率（技能命中 + 引用命中）。",
+          results: caseResults,
+        }
       : {
           status: "skipped" as const,
           schoolDocs,
@@ -269,6 +296,45 @@ export async function runEvaluation() {
     retrieval: { passed: retrievalPassed, total: 1, results: [{ name: "检索能把相关片段排到前面", passed: retrievalPassed }] },
     ok: triggerResults.every((item) => item.passed) && accessResults.every((item) => item.passed) && portraitResults.every((item) => item.passed) && retrievalPassed,
   }
+}
+
+// 评测只读 data/library 里学校公开库的片段，过滤与脱敏口径跟 lib/library/store.ts 的 searchPublicLibrary 一致；
+// 去掉 embedding 后 rankChunks 只走词面打分，保证离线、可重复，不会触发向量接口。
+async function publicSchoolChunks(): Promise<Chunk[]> {
+  const [docs, chunks] = await Promise.all([
+    readJson<CatalogDoc[]>(catalogPath, []),
+    readJson<Chunk[]>(chunksPath, []),
+  ])
+  const visible = new Set(docs.filter((doc) => doc.scope === "school" && doc.sensitivity === "public").map((doc) => doc.id))
+  return chunks
+    .filter((chunk) => visible.has(chunk.docId))
+    .map((chunk) => ({ ...chunk, embedding: undefined, text: prepareChunkText(chunk.docType, chunk.text) }))
+}
+
+async function evaluateCases(cases: EvalCase[], byId: Map<string, SkillFile>): Promise<CaseResult[]> {
+  const chunks = await publicSchoolChunks()
+  const skills = [...byId.values()]
+  const results: CaseResult[] = []
+  for (const item of cases) {
+    const matchedSkills = skills.filter((skill) => skillMatches(item.question, skill.description)).map((skill) => skill.id)
+    const skillPassed = item.expectedSkill ? matchedSkills.includes(item.expectedSkill) : matchedSkills.length > 0
+    const ranked = chunks.length ? await rankChunks(item.question, chunks, 5) : []
+    const topFiles = ranked.map((chunk) => chunk.fileName)
+    const mustCite = item.mustCite ?? []
+    const missingCite = [...new Set(mustCite.filter((name) => !topFiles.includes(name)))]
+    const citationPassed = mustCite.length > 0 ? missingCite.length === 0 : true
+    results.push({
+      id: item.id,
+      question: item.question,
+      expectedSkill: item.expectedSkill,
+      skillPassed,
+      citationPassed,
+      matchedSkills,
+      topFiles,
+      missingCite,
+    })
+  }
+  return results
 }
 
 async function selfCheckRetrieval() {

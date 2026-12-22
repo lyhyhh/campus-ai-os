@@ -1,0 +1,94 @@
+{
+  "note": "评测口径：每条用例同时判两项，全部为确定性规则，不调用模型、不联网。①技能命中：用各技能 description 里的「触发说法」匹配 question，命中列表必须包含 expectedSkill；②引用命中：在广州华商学院学校公开库片段上跑 rankChunks(question, chunks, 5)，mustCite 里列出的文件名必须全部出现在前 5 条结果中。expectedSkill 必须是 skills/ 里真实存在的技能 id；mustCite 必须与 data/library/chunks.json 中 fileName 完全一致。",
+  "cases": [
+    {
+      "id": "leave-proof",
+      "question": "学生手册里对请假是怎么规定的，病假要不要医生证明",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "广州华商学院学生考勤办法（华商教〔2017〕91号）（xsc-1193-10005）.md",
+        "广州华商学院学生手册（2025年修订）（handbook-2025）.md"
+      ]
+    },
+    {
+      "id": "deferred-exam",
+      "question": "缓考是怎么规定的，什么情况可以申请缓考",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "广州华商学院学生手册（2025年修订）（handbook-2025）.md"
+      ]
+    },
+    {
+      "id": "scholarship",
+      "question": "国家励志奖学金的申请条件是什么，依据哪一条",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "广州华商学院国家奖学金、国家励志奖学金、国家助学金评定实施细则（财教〔2021〕310号）（xsc-1195-9984）.md"
+      ]
+    },
+    {
+      "id": "work-study",
+      "question": "学生参加勤工助学每月最多工作多少小时，酬金标准是怎么规定的",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "华商院〔2025〕145号关于印发《广州华商学院学生勤工助学管理办法》的通知（xsc-1195-9988）.md"
+      ]
+    },
+    {
+      "id": "student-loan",
+      "question": "生源地助学贷款的申请材料和办理步骤是什么",
+      "expectedSkill": "building-checklist",
+      "mustCite": [
+        "广州华商学院国家助学贷款管理细则（国办发〔1999〕58号）（xsc-1195-9986）.md"
+      ]
+    },
+    {
+      "id": "exam-cheating",
+      "question": "学校对考试作弊的处理是怎么规定的",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "华商校〔2026〕148号 广州华商学院关于印发《广州华商学院学生纪律处分规定》的通知（xsc-1194-9974）.md"
+      ]
+    },
+    {
+      "id": "appeal",
+      "question": "对学校的处分决定不服，申诉要怎么提出，找哪个部门",
+      "expectedSkill": "building-checklist",
+      "mustCite": [
+        "华商院〔2023〕146号关于印发《广州华商学院学生申诉处理办法》的通知（xsc-1194-9975）.md"
+      ]
+    },
+    {
+      "id": "study-room",
+      "question": "考研自习室占座是怎么规定的",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "华商院学〔2024〕46号关于印发 《广州华商学院考研自习室管理制度》的通知（xsc-1194-9966）.md"
+      ]
+    },
+    {
+      "id": "mental-crisis",
+      "question": "同学出现心理危机时学校怎么处理，依据哪一条",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "广州华商学院学生心理危机干预与安全监护管理办法 （华商院〔2023〕141号）（xsc-1195-9996）.md"
+      ]
+    },
+    {
+      "id": "hardship",
+      "question": "家庭经济困难认定需要准备哪些材料",
+      "expectedSkill": "building-checklist",
+      "mustCite": [
+        "广州华商学院家庭经济困难认定实施办法（教财〔2007〕8号）（xsc-1195-9983）.md"
+      ]
+    },
+    {
+      "id": "veteran",
+      "question": "大学生参军退伍后可以免修哪些课程，依据哪一条",
+      "expectedSkill": "answering-policy",
+      "mustCite": [
+        "华商院〔2021〕46号关于印发《广州华商学院学生参军退伍保障（激励）办法》的通知（xsc-1195-9998）.md"
+      ]
+    }
+  ]
+}
