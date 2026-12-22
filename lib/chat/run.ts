@@ -68,6 +68,16 @@ export async function runChat(input: {
 
   const topic = skillTopic(content)
   if (topic !== null) {
+    if (input.user.role === "visitor") {
+      const message = assistantMessage(content, "访客仅可浏览和提问，不能创建技能。", {
+        route: "blocked",
+        denied: true,
+        latencyMs: Date.now() - started,
+      })
+      const task = input.persist === false ? null : await persistPair(input.user, input.taskId, content, message, scene)
+      await writeAudit(input.user, auditFrom(message, "chat", content, "deny"))
+      return { task, message, createdSkill: null }
+    }
     if (topic.length < 2) {
       const message = assistantMessage(content, "要写成技能的话，请写清它要完成的事。例如：把整理请假材料做成技能。", {
         route: "skill",
